@@ -2,7 +2,8 @@
 
 Dokumen ini merangkum prosedur mengakses setiap komponen yang diekspos pada hasil Tugas 1 (IaaS: Proxmox + Debian + Cloudflare Tunnel) dan Tugas 2 (Docker, Portainer, Prometheus, Grafana).
 
-Disusun: 2026-11-21
+Disusun: 2026-11-21  
+Diperbarui: 2026-12-03 (IP Proxmox lokal dan status akses terbaru)
 
 > Kata sandi, token tunnel, dan kredensial lain **tidak ditulis** di dokumen ini. Peroleh dari administrator/pengelola laboratorium. Data yang belum dikonformasi pengguna ditandai `[BELUM DIKONFIRMASI]`.
 
@@ -23,7 +24,7 @@ Disusun: 2026-11-21
 
 | No | Komponen | Alamat | Port / Protokol | Jangkauan |
 |---|---|---|---|---|
-| 1 | Proxmox Web UI (lokal) | `https://<IP-Proxmox>:8006` | 8006 / HTTPS | Jaringan internal |
+| 1 | Proxmox Web UI (lokal) | `https://192.168.18.40:8006` | 8006 / HTTPS | Jaringan internal |
 | 1a | Proxmox Web UI (publik via Cloudflare Tunnel) | `https://proxmox.kelompok3ccg.dpdns.org` | 443 via Cloudflare → HTTPS `localhost:8006` | Internet |
 | 2 | VM Debian-1 (VM 100, Apache) | `192.168.18.31` | 22 / SSH, 80 / HTTP | Jaringan internal |
 | 3 | VM Debian-2 (VM 101, Apache) | `192.168.18.33` | 22 / SSH, 80 / HTTP | Jaringan internal |
@@ -37,8 +38,8 @@ Disusun: 2026-11-21
 
 Keterangan:
 
-- IP Proxmox belum dicantumkan di dokumen sumber. `[BELUM DIKONFIRMASI]`
-- Tunnel khusus Proxmox sudah dibuat dengan connector di host Proxmox dan berstatus HEALTHY (2026-11-21). Public Hostname `proxmox.kelompok3ccg.dpdns.org` sudah dibuat dan DNS-nya Proxied.
+- IP Proxmox lokal: `192.168.18.40/24` (dikonfirmasi pengguna 2026-12-03).
+- Tunnel khusus Proxmox sudah dibuat dengan connector di host Proxmox. Public Hostname `proxmox.kelompok3ccg.dpdns.org` sudah dibuat dan DNS-nya Proxied. Pengguna melaporkan akses publik kembali berfungsi setelah perbaikan penginstalan ulang service/token `cloudflared`. `[BELUM DIKONFIRMASI: status HEALTHY dengan 1 connector pada saat pemeriksaan terbaru]`
 - Hostname publik untuk dua VM lainnya (MiG-31 dan Su-47) belum dicantumkan; hanya contoh `web.kelompok3ccg.dpdns.org` yang diketahui. `[BELUM DIKONFIRMASI]`
 - Cara Prometheus dan Grafana dijalankan (kontainer atau layanan host) belum dikonfirmasi, namun alamat portnya tercantum di laporan Tugas 2.
 
@@ -48,7 +49,7 @@ Keterangan:
 
 ### 3.1 Web UI Proxmox (peringkat cloud provider)
 
-1. Pada browser, buka `https://<IP-Proxmox>:8006`.
+1. Pada browser, buka `https://192.168.18.40:8006`.
 2. Jika muncul peringatan sertifikat self-signed, terima sertifikat tersebut (wajar untuk instalasi Proxmox default).
 3. Masukkan akun administrator Proxmox (pada instalasi default `root@pam`). `[BELUM DIKONFIRMASI: akun yang dipakai kelompok]`
 4. Di panel kiri, pilih node Proxmox, lalu lihat **Summary** untuk status CPU, memori, dan penyimpanan.
@@ -161,7 +162,7 @@ Keterangan:
 
 | Gejala | Pemeriksaan |
 |---|---|
-| Proxmox `:8006` atau SSH tidak bisa diakses | VM Proxmox menyala, alamat IP benar, adapter jaringan laptop aktif, firewall mengizinkan port |
+| Proxmox `:8006` atau SSH tidak bisa diakses | VM Proxmox menyala, alamat IP `192.168.18.40` benar, adapter jaringan laptop aktif, firewall mengizinkan port |
 | Web publik error / tidak tampil | `systemctl status cloudflared`, konfigurasi tunnel, nameserver Cloudflare, status Apache/nginx |
 | Portainer, Prometheus, atau Grafana tidak merespons | `systemctl status docker`, `docker ps`, pastikan kontainer/layanan berjalan |
 | Grafana tidak menampilkan data | Target Prometheus *UP*, data source benar, query memakai `name="web1"` |

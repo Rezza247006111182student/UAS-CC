@@ -4,7 +4,7 @@
 > **Aturan update:** setiap kali pengguna melaporkan progres, keputusan, atau perubahan, perbarui bagian **Status Terkini** dan tambahkan satu baris di **Changelog** (paling atas = terbaru). Jangan menghapus riwayat. Jangan menulis fakta yang belum dikonfirmasi pengguna; tandai dengan `[BELUM DIKONFIRMASI]`.
 > **Bahasa:** pengguna berkomunikasi dalam Bahasa Indonesia (campur istilah teknis Inggris). Balas dalam bahasa yang dipakai pengguna. Laporan ditulis dalam Bahasa Indonesia akademik.
 
-Terakhir diperbarui: 2026-11-24 (Phase 4 selesai — Bug fixes + Dokumentasi + Database setup)
+Terakhir diperbarui: 2026-12-03 (Pemulihan Proxmox, IP lokal, keputusan deploy CloudMart, dan sinkronisasi status Phase 3/4)
 
 ---
 
@@ -24,7 +24,7 @@ Tujuan besar: membuat proyek kecil yang **mensimulasikan tiga model layanan clou
 | Mochamad Dzikra Rahayu | 247006111201 |
 | Farrell Di Derych Putra Pratama | 247006111202 |
 
-> Catatan: NIM Gibran dan Sammi di dokumen hanya 11 digit (kemungkinan typo, seharusnya 12 digit seperti lainnya). `[BELUM DIKONFIRMASI]`
+> Catatan (2026-12-03): NIM Gibran (`24700611181`) dan Sammi (`24700611187`) telah dikonfirmasi pengguna sebagai benar meskipun hanya 11 digit. Mochamad Dzikra Rahayu (`247006111201`) dan Farrell Di Derych Putra Pratama (`247006111202`) tercantum 12 digit.
 
 ---
 
@@ -33,9 +33,9 @@ Tujuan besar: membuat proyek kecil yang **mensimulasikan tiga model layanan clou
 | # | Tugas | Model layanan | Status | Dokumen |
 |---|---|---|---|---|
 | 1 | Rancangan Infrastruktur Virtual Private Server berbasis Cloud (UTS) | **IaaS** | Draf laporan selesai | `247006111182_MUHAMMADREZZA_G.pdf` |
-| 2 | Tugas asinkronus: Docker, Portainer, Monitoring, Uji Beban | Kontainer di atas IaaS (jembatan menuju PaaS) `[BELUM DIKONFIRMASI]` | Laporan Bagian A dan B selesai | `CC3_G_DockerMonitoring.pdf` |
-| 3 | PaaS | PaaS | `[BELUM DIKONFIRMASI]` belum ada informasi | – |
-| 4 | SaaS | SaaS | `[BELUM DIKONFIRMASI]` belum ada informasi | – |
+| 2 | Tugas asinkronus: Docker, Portainer, Monitoring, Uji Beban | Kontainer di atas IaaS (jembatan menuju PaaS) | Laporan Bagian A dan B selesai | `CC3_G_DockerMonitoring.pdf` |
+| 3 | PaaS | **PaaS** | Docker/Portainer/monitoring berjalan di VM102; sebagai landasan deploy CloudMart. Detail tugas tertulis `[BELUM DIKONFIRMASI]` | `CC3_G_DockerMonitoring.pdf` |
+| 4 | SaaS | **SaaS** | CloudMart: frontend/backend selesai secara source code dan build; verifikasi end-to-end lokal belum selesai. Deploy belum dilakukan | `README.md`, `docs/**`, repo `UAS-CC/` |
 
 ---
 
@@ -56,9 +56,9 @@ Windows (host fisik)
 ```
 
 - Spesifikasi tiap VM Debian: 2 GB RAM, 1 socket 1 core, disk 32 GB di `local-lvm` (VirtIO SCSI single), SeaBIOS/i440fx, NIC VirtIO di bridge `vmbr0`, firewall aktif.
-- Jaringan: segmen 192.168.18.0/24. Web UI Proxmox di port 8006. Tanpa IP publik dan tanpa port forwarding (tunnel outbound-only).
+- Jaringan: segmen 192.168.18.0/24. Alamat Proxmox lokal: `192.168.18.40/24` (dikonfirmasi pengguna 2026-12-03). Web UI Proxmox di port 8006. Tanpa IP publik dan tanpa port forwarding (tunnel outbound-only).
 - Domain gratis: `kelompok3ccg.dpdns.org` (DigitalPlat), nameserver dialihkan ke Cloudflare. Contoh hostname publik: `web.kelompok3ccg.dpdns.org`.
-- Akses publik Proxmox ditambahkan setelah UTS: tunnel khusus dengan connector di host Proxmox, hostname `proxmox.kelompok3ccg.dpdns.org`, DNS Proxied. Konfigurasi Public Hostname sedang diperbaiki karena `ERR_TOO_MANY_REDIRECTS` (Service perlu `HTTPS localhost:8006` + No TLS Verify). `[BELUM DIKONFIRMASI: hasil uji akhir setelah perbaikan]`
+- Akses publik Proxmox ditambahkan setelah UTS: tunnel khusus dengan connector di host Proxmox, hostname `proxmox.kelompok3ccg.dpdns.org`, DNS Proxied. Konfigurasi Public Hostname yang diharapkan: Service `HTTPS localhost:8006` + No TLS Verify; SSL/TLS Cloudflare Full/Full(strict). Pengguna melaporkan Proxmox kembali dapat diakses (2026-11-24/2026-12-03). `[BELUM DIKONFIRMASI: status dashboard tunnel HEALTHY dengan 1 connector, hasil uji akhir dari luar jaringan, dan detail konfigurasi terkini]`
 - Akses admin: SSH dengan user `sammi01` + sudo (autentikasi kata sandi).
 - Konten web: tiga landing page bertema pesawat tempur (MiG-31 Foxhound, Su-47 Berkut, F-14 Tomcat) di `/var/www/html`.
 - Kesimpulan laporan: tujuan simulasi IaaS tercapai; keterbatasan utama adalah performa akibat dua lapis virtualisasi.
@@ -110,6 +110,9 @@ Data tambahan: uji 400 user di JMeter = 20.000 sampel, error 0%, rata-rata respo
 
 ## 6. Status Terkini
 
+- **Keputusan deploy CloudMart (2026-12-03):** CloudMart akan di-deploy sebagai **full-stack Docker Compose** di **VM102 `192.168.18.35`** dengan subdomain publik **`app.kelompok3ccg.dpdns.org`**. Kontainer/layanan lama (`web1`, `web2`, Portainer, Prometheus, Grafana) tetap dipertahankan. Docker di komputer lokal cukup untuk verifikasi sebelum deploy; Docker di VM102 wajib tersedia saat deploy. `[BELUM DIKONFIRMASI: versi/ketersediaan Docker di VM102]`
+- **Penundaan verifikasi lokal (2026-12-03):** pada sesi kerja saat ini, perintah `docker` tidak ditemukan di `PATH`, tidak ada service/proses Docker aktif, serta file `.env` tidak ditemukan di root repo maupun `backend/`. Pengguna menyatakan akan pindah ke PC yang sudah memiliki Docker sebelum verifikasi CloudMart lokal dilanjutkan. Tidak ada instalasi Docker yang dilakukan dari sesi ini.
+- **Pemulihan akses Proxmox (dilaporkan 2026-11-24; dikonfirmasi lanjutan 2026-12-03):** hostname `https://proxmox.kelompok3ccg.dpdns.org` kembali dapat diakses. Insiden sebelumnya berupa tunnel Cloudflare DOWN/`no connectors` karena `/etc/cloudflared/token` hilang dan `cloudflared` crash-loop; origin Proxmox sehat (`127.0.0.1:8006` merespons) dan internet keluar berfungsi. Perbaikan dilakukan dengan menginstal ulang service/menulis ulang token dan me-restart `cloudflared`. Sesuai permintaan pengguna, rotasi token tidak dibahas untuk sementara. `[BELUM DIKONFIRMASI: detail konfigurasi akhir tunnel, hasil uji akhir dari luar jaringan, dan status HEALTHY 1 connector]`
 - **Phase 4 selesai (2026-11-24):** Bug fixes dan dokumentasi lengkap.
   - **Bug fixes frontend:** 18 perubahan field snake_case di 12 file TypeScript/TSX (types/index.ts, ProductCard, CartDrawer, CartPage, CheckoutPage, ProductDetailPage, OrderDetailPage, OrdersPage, admin/ProductsPage, UsersPage, CategoriesPage, DashboardPage, admin/OrdersPage). TypeScript check: 0 error.
   - **Bug fixes backend:** `order.service.ts` diperluas dengan interface `AddressData` dan logika `resolvedAddressId` untuk support checkout tanpa addressId tersimpan. `order.controller.ts` membaca `addressData` camelCase dari request dan memetakannya ke snake_case. `backend/.env.example` dibuat.
@@ -122,13 +125,14 @@ Data tambahan: uji 400 user di JMeter = 20.000 sampel, error 0%, rata-rata respo
 - **Progres terbaru (2026-11-21):** connector Cloudflare dipasang di host Proxmox, tunnel berstatus HEALTHY, Public Hostname `proxmox.kelompok3ccg.dpdns.org` dibuat dan DNS Proxied. Akses web masih terkendala `ERR_TOO_MANY_REDIRECTS`; dugaan Service Public Hostname masih `HTTP`. Pengguna memilih **tanpa Cloudflare Access**, cukup kata sandi administrator yang kuat.
 - **Catatan akun:** `sammi01` hanya untuk VM Debian; host Proxmox memakai akun administrator (default `root`). Upaya SSH dengan `sammi01` menghasilkan `Permission denied`.
 - **Update 2026-11-24:** pengguna sudah mengubah Service Type Public Hostname menjadi `HTTPS`. `[BELUM DIKONFIRMASI: No TLS Verify, mode SSL/TLS, dan hasil uji akses akhir]`
-- **Berikutnya:** selesaikan Phase 3 Backend dan Docker Compose; setelah full stack berjalan lokal, lanjutkan integrasi cloud (Phase 4).
+- **Berikutnya:** verifikasi CloudMart secara lokal (env → Compose → `prisma db push` → seed → uji API/UI), lalu deploy full-stack ke VM102 dan publikasi via subdomain `app.kelompok3ccg.dpdns.org`.
 - **Deadline:** `[BELUM DIKONFIRMASI]`
 
 ---
 
 ## 7. Changelog (terbaru di atas)
 
+- 2026-12-03 — Konfirmasi IP Proxmox lokal `192.168.18.40/24`, status akses Proxmox kembali dapat dibuka, dan keputusan deploy CloudMart full-stack di VM102 `192.168.18.35` dengan subdomain `app.kelompok3ccg.dpdns.org`; layanan lama tetap dipertahankan; verifikasi lokal ditunda karena Docker CLI tidak tersedia di sesi kerja saat ini dan pengguna akan pindah ke PC yang sudah memiliki Docker | file terdampak: `PROJECT_CONTEXT.md`, `PROSEDUR_AKSES.md` | langkah berikutnya: ulangi verifikasi CloudMart lokal pada PC dengan Docker, lalu deploy ke VM102
 - 2026-11-24 — Phase 4 SELESAI: 18 bug diperbaiki (backend response shapes, frontend type snake_case, checkout addressData, env config), TypeScript 0 error, build production berhasil (891KB JS/28KB CSS), dokumentasi docs/ dibuat (API.md, DATABASE.md, TESTING.md, ARCHITECTURE.md, ACADEMIC_EVIDENCE.md), README.md diperbarui dengan quick start | file terdampak: `backend/src/controllers/order.controller.ts`, `backend/src/services/order.service.ts`, `backend/.env.example`, `frontend/src/types/index.ts`, `frontend/src/components/**`, `frontend/src/pages/**`, `docs/**`, `README.md`, `PROJECT_CONTEXT.md` | langkah berikutnya: jalankan Docker → prisma db push → seed → npm run dev untuk verifikasi end-to-end
 
 - 2026-11-24 — Phase 3 SELESAI: Backend (Express+TypeScript+Prisma, 29 API endpoint, 0 TS error) + Frontend (React+TypeScript, 52 file, build production berhasil 891KB) + root infrastructure files (docker-compose, nginx, .gitignore) | file terdampak: `backend/src/**`, `frontend/src/**`, `docker-compose.yml`, `docker/nginx/nginx.conf`, `.env.example`, `README.md`, `.agents/tasks/backend-report.md`, `.agents/tasks/frontend-report.md`, `PROJECT_CONTEXT.md` | langkah berikutnya: jalankan full stack lokal (setup .env → prisma db push → prisma seed → npm run dev), lalu lanjutkan Phase 4 SaaS
