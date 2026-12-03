@@ -44,16 +44,23 @@ const queryClient = new QueryClient({
 function AppContent() {
   useEffect(() => {
     const token = localStorage.getItem('cloudmart_token');
+    const { setUser, setHydrated } = useAuthStore.getState();
+
     if (token) {
       api
         .get('/auth/me')
         .then((res) => {
-          useAuthStore.getState().setUser(res.data.data);
+          setUser(res.data.data);
         })
         .catch(() => {
           // Token invalid or expired — the response interceptor in api.ts
-          // handles the 401 case (clears token and redirects); no action needed here.
+          // handles the 401 case (clears token and redirects).
+        })
+        .finally(() => {
+          setHydrated(true);
         });
+    } else {
+      setHydrated(true);
     }
   }, []);
 

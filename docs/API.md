@@ -16,6 +16,30 @@ Token diperoleh dari response `POST /api/auth/login` atau `POST /api/auth/regist
 
 ---
 
+## Health Check
+
+| Method | Path     | Auth | Description              |
+|--------|----------|------|--------------------------|
+| GET    | /health  | ❌   | Cek status backend hidup |
+
+### GET /health
+
+Endpoint lengkap: `GET http://localhost:4000/api/health`.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "service": "cloudmart-backend",
+    "timestamp": "ISO8601"
+  }
+}
+```
+
+---
+
 ## 1. Auth Endpoints
 
 | Method | Path               | Auth | Description              |

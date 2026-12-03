@@ -41,7 +41,15 @@ export default function LoginPage() {
       const res = await api.post('/auth/login', data);
       const { user, token } = res.data.data;
       login(user, token);
-      navigate(from, { replace: true });
+
+      const redirectTo =
+        from !== ROUTES.HOME
+          ? from
+          : user.role === 'ADMIN'
+            ? ROUTES.ADMIN.DASHBOARD
+            : ROUTES.HOME;
+
+      navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??

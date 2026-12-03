@@ -10,6 +10,17 @@ import infrastructureRouter from './infrastructure.routes';
 
 const router = Router();
 
+router.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      status: 'ok',
+      service: 'cloudmart-backend',
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
 router.use('/api/auth', authRouter);
 router.use('/api/products', productRouter);
 router.use('/api/categories', categoryRouter);

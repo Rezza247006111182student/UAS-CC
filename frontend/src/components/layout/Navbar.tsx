@@ -37,6 +37,11 @@ export default function Navbar() {
             <NavLink to={ROUTES.PRODUCTS} className={navLinkClass}>
               Products
             </NavLink>
+            {isAuthenticated && user?.role === 'ADMIN' && (
+              <NavLink to={ROUTES.ADMIN.DASHBOARD} className={navLinkClass}>
+                Admin
+              </NavLink>
+            )}
           </div>
 
           {/* Right section */}
@@ -146,6 +151,15 @@ export default function Navbar() {
 
             {isAuthenticated && user ? (
               <>
+                {user.role === 'ADMIN' && (
+                  <Link
+                    to={ROUTES.ADMIN.DASHBOARD}
+                    className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Admin Panel
+                  </Link>
+                )}
                 <Link
                   to={ROUTES.PROFILE}
                   className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors"

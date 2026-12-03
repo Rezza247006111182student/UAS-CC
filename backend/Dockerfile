@@ -1,5 +1,6 @@
 # Stage 1: Build
 FROM node:20-alpine AS build
+RUN apk add --no-cache openssl
 WORKDIR /app
 COPY package*.json ./
 COPY prisma ./prisma
@@ -11,6 +12,7 @@ RUN npx tsc
 
 # Stage 2: Production
 FROM node:20-alpine AS production
+RUN apk add --no-cache openssl
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --only=production
