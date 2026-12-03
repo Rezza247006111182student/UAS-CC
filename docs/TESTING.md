@@ -543,6 +543,5 @@ Kriteria lulus minimal:
    ```powershell
    docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v
    docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-   docker compose -f docker-compose.yml -f docker-compose.dev.yml exec backend npx prisma db push
-   docker compose -f docker-compose.yml -f docker-compose.dev.yml exec backend npm run db:seed
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile tools run --rm migrate
    ```

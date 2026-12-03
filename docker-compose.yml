@@ -32,6 +32,23 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
 
+  migrate:
+    build:
+      context: ./backend
+      target: build
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cloudmart-internal
+    profiles:
+      - tools
+    command: ["sh", "-c", "npx prisma db push && npm run db:seed"]
+
   frontend:
     build:
       context: ./frontend
