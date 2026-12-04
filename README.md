@@ -2,6 +2,8 @@
 
 Simulasi aplikasi SaaS e-commerce untuk mata kuliah Komputasi Awan (Semester 5), Program Studi Informatika, Universitas Siliwangi. Proyek ini membangun platform toko online lengkap di atas infrastruktur IaaS (Proxmox) dan PaaS (Docker/Portainer) yang telah dibangun pada tugas sebelumnya.
 
+**Deployment VM102 (2026-12-04):** `https://app.kelompok3ccg.dpdns.org` (Cloudflare Tunnel → `http://localhost:8088` di VM102 `192.168.18.35`). Host port CloudMart `8088` karena `8080` dipakai cAdvisor.
+
 Kelompok 3 — CC3_G.
 
 ---
@@ -90,7 +92,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Aplikasi dapat diakses di **http://localhost:8080** setelah semua service sehat.
+Aplikasi dapat diakses di **http://localhost:8080** (atau `http://localhost:${NGINX_PORT}` jika diubah) setelah semua service sehat. Di VM102 production, CloudMart dipublikasikan di **https://app.kelompok3ccg.dpdns.org** dengan `NGINX_PORT=8088`.
 
 ---
 
@@ -104,7 +106,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 | Layanan              | URL / Alamat              |
 |----------------------|---------------------------|
-| Aplikasi (via Nginx) | http://localhost:8080     |
+| Aplikasi (via Nginx) | http://localhost:8080 (`NGINX_PORT`) |
 | Backend API          | http://localhost:4000     |
 | PostgreSQL           | localhost:5432            |
 | Frontend dev server  | http://localhost:5173 (hanya mode tanpa Docker) |
@@ -118,7 +120,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 | Frontend   | 5173       | internal           |
 | Backend    | 4000       | 4000 (dev overlay) |
 | PostgreSQL | 5432       | 5432 (dev overlay) |
-| Nginx      | —          | 8080               |
+| Nginx      | —          | 8080 (default, `NGINX_PORT`) |
 
 ---
 
@@ -133,6 +135,7 @@ Salin `.env.example` menjadi `.env` dan sesuaikan nilainya. Variabel yang wajib 
 | `DB_NAME`       | Nama database                                   |
 | `JWT_SECRET`    | Secret key JWT, minimal 32 karakter acak        |
 | `JWT_EXPIRES_IN`| Masa berlaku token, contoh `7d`                 |
+| `NGINX_PORT`    | Port host Nginx (default `8080`; VM102 pakai `8088` karena cAdvisor `8080`) |
 
 Variabel integrasi infrastruktur (`PROXMOX_HOST`, `PORTAINER_URL`, dll.) bersifat opsional. Jika kosong, fitur monitoring akan menampilkan status **NOT CONFIGURED** tanpa menghambat fungsi e-commerce.
 
